@@ -135,7 +135,7 @@ var table_pool_used: usize = 0;
 /// propagated when they introduce a previously absent top-level entry.
 const max_user_address_spaces = 16;
 var kernel_cr3: u64 = 0;
-var user_address_spaces: [max_user_address_spaces]?u64 = .{null} ** max_user_address_spaces;
+var user_address_spaces: [max_user_address_spaces]?u64 = @splat(null);
 
 pub inline fn isPresent(entry: Pte) bool {
     return entry.present != 0;

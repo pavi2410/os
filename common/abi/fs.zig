@@ -1,4 +1,3 @@
-const view = @import("common/view");
 
 pub const O_RDONLY: u32 = 0;
 pub const O_WRONLY: u32 = 0o1;
@@ -80,7 +79,7 @@ pub const Stat = extern struct {
     st_atime: i64 = 0,
     st_mtime: i64 = 0,
     st_ctime: i64 = 0,
-    _pad2: [24]u8 = .{0} ** 24,
+    _pad2: [24]u8 = @splat(0),
 };
 
 pub const Dirent64 = extern struct {
@@ -115,7 +114,7 @@ pub fn dirent64Reclen(name_len: usize) usize {
 }
 
 pub const Dirent64Entry = struct {
-    header: *const Dirent64,
+    header: *align(1) const Dirent64,
     name: []const u8,
 };
 
@@ -125,7 +124,10 @@ pub const Dirent64Iterator = struct {
 
     pub fn next(self: *Dirent64Iterator) ?Dirent64Entry {
         if (self.off + dirent64_name_offset > self.data.len) return null;
-        const hdr = view.get(Dirent64, self.data, self.off) orelse return null;
+        // Directory buffers are raw byte streams and need not be aligned to
+        // Dirent64's natural alignment, so read the header through an align(1)
+        // pointer instead of requiring the caller's buffer to be aligned.
+        const hdr: *align(1) const Dirent64 = @ptrCast(self.data.ptr + self.off);
         const reclen = hdr.d_reclen;
         if (reclen < dirent64_name_offset or self.off + reclen > self.data.len) return null;
 
@@ -146,7 +148,7 @@ pub const Dirent64Iterator = struct {
 pub fn writeDirent64(out: []u8, ino: u64, off: i64, d_type: DirentType, name: []const u8) void {
     const reclen = dirent64Reclen(name.len);
     @memset(out[0..reclen], 0);
-    const hdr = view.mut(Dirent64, out, 0).?;
+    const hdr: *align(1) Dirent64 = @ptrCast(out.ptr);
     hdr.d_ino = ino;
     hdr.d_off = off;
     hdr.d_reclen = @intCast(reclen);

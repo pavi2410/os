@@ -66,7 +66,7 @@ test "parse rejects path overflow" {
     var norm: [256]u8 = undefined;
     var host: [128]u8 = undefined;
     var path: [32]u8 = undefined;
-    const long_path = "http://example.com/" ++ "a" ** 64;
+    const long_path = "http://example.com/" ++ @as([64]u8, @splat('a'));
     try std.testing.expectError(target.ParseError.PathTooLong, target.parse(long_path, &norm, &host, &path));
 }
 

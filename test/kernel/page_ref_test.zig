@@ -2,7 +2,7 @@ const std = @import("std");
 const page_ref = @import("page_ref");
 
 test "retain and release track references" {
-    var storage: [8]u32 = .{0} ** 8;
+    var storage: [8]u32 = @splat(0);
     var table = page_ref.PageRefTable.initFromMaxPfn(&storage, 7);
 
     const page = 0x3000;
@@ -20,14 +20,14 @@ test "retain and release track references" {
 }
 
 test "release on zero count is rejected" {
-    var storage: [4]u32 = .{0} ** 4;
+    var storage: [4]u32 = @splat(0);
     var table = page_ref.PageRefTable.initFromMaxPfn(&storage, 3);
 
     try std.testing.expectError(page_ref.RefError.Underflow, table.release(0x1000));
 }
 
 test "retain rejects invalid addresses" {
-    var storage: [4]u32 = .{0} ** 4;
+    var storage: [4]u32 = @splat(0);
     var table = page_ref.PageRefTable.initFromMaxPfn(&storage, 3);
 
     try std.testing.expectError(page_ref.RefError.InvalidAddress, table.retain(0));
@@ -36,7 +36,7 @@ test "retain rejects invalid addresses" {
 }
 
 test "retain overflow is rejected" {
-    var storage: [2]u32 = .{0} ** 2;
+    var storage: [2]u32 = @splat(0);
     var table = page_ref.PageRefTable.initFromMaxPfn(&storage, 1);
     table.counts[1] = std.math.maxInt(u32);
 

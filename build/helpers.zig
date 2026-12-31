@@ -4,7 +4,7 @@ pub fn exeModule(
     b: *std.Build,
     root: []const u8,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.lang.Optimize,
 ) *std.Build.Module {
     return b.createModule(.{
         .root_source_file = b.path(root),
@@ -31,7 +31,7 @@ pub const AbiBundle = struct {
     pub fn create(
         b: *std.Build,
         target: std.Build.ResolvedTarget,
-        optimize: std.builtin.OptimizeMode,
+        optimize: std.lang.Optimize,
     ) AbiBundle {
         return .{
             .syscall = exeModule(b, "common/abi/syscall.zig", target, optimize),
@@ -59,7 +59,7 @@ pub const AbiBundle = struct {
 
 pub const UserDeps = struct {
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.lang.Optimize,
     ulib: *std.Build.Module,
     std_root: *std.Build.Module,
 };

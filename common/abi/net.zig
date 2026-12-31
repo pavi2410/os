@@ -41,7 +41,7 @@ pub const SockaddrIn = extern struct {
     family: u16,
     port_be: u16,
     addr: [4]u8,
-    zero: [8]u8 = .{0} ** 8,
+    zero: [8]u8 = @splat(0),
 };
 
 pub fn sockaddrIn(addr: [4]u8, port_host: u16) SockaddrIn {

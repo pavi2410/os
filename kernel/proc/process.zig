@@ -122,7 +122,7 @@ const max_processes = 16;
 /// Runtime-owned process lifecycle service.
 pub const ProcessManager = struct {
     zombies: [max_zombies]Zombie = @splat(.{}),
-    live: [max_processes]?*Process = .{null} ** max_processes,
+    live: [max_processes]?*Process = @splat(null),
     next_id: usize = 1,
 
     pub fn lookup(self: *const ProcessManager, pid: usize) ?*Process {

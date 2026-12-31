@@ -40,7 +40,7 @@ pub const Scheduler = struct {
 };
 var default_state: Scheduler = .{};
 var state: *Scheduler = &default_state;
-var per_cpu: [smp.max_cpus]PerCpu = [_]PerCpu{.{}} ** smp.max_cpus;
+var per_cpu: [smp.max_cpus]PerCpu = @splat(.{});
 
 pub fn install(next: *Scheduler) void {
     state = next;
@@ -73,7 +73,7 @@ fn thisSched() *PerCpu {
 
 pub fn init() void {
     state.* = .{};
-    per_cpu = [_]PerCpu{.{}} ** smp.max_cpus;
+    per_cpu = @splat(.{});
 
     state.bootstrap = .{
         .id = 0,

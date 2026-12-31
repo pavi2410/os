@@ -21,7 +21,7 @@ export fn main(_argc: usize, _argv: [*][*]u8) callconv(.{ .x86_64_sysv = .{} }) 
         return 1;
     }
 
-    var buf: [8]u8 = .{0xAA} ** 8;
+    var buf: [8]u8 = @splat(0xAA);
     const read_len = ulib.fs.read(@intCast(null_fd), &buf, buf.len);
     if (read_len != 0) {
         ulib.io.writeStr("devtest: read /dev/null expected eof\n");
@@ -35,7 +35,7 @@ export fn main(_argc: usize, _argv: [*][*]u8) callconv(.{ .x86_64_sysv = .{} }) 
         return 1;
     }
 
-    var zero_buf: [4]u8 = .{0xFF} ** 4;
+    var zero_buf: [4]u8 = @splat(0xFF);
     if (ulib.fs.read(@intCast(zero_fd), &zero_buf, zero_buf.len) != @as(i64, @intCast(zero_buf.len))) {
         ulib.io.writeStr("devtest: read /dev/zero failed\n");
         return 1;

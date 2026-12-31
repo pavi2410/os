@@ -10,8 +10,8 @@ const ulib = @import("ulib");
 
 var exec_path: [128]u8 = undefined;
 var exec_arg_bufs: [argv_mod.max_args][expand.max_arg_len]u8 = undefined;
-var exec_argv: [argv_mod.max_args + 1]?[*:0]const u8 = .{null} ** (argv_mod.max_args + 1);
-var exec_envp: [environ.max_entries + 1]?[*:0]const u8 = .{null} ** (environ.max_entries + 1);
+var exec_argv: [argv_mod.max_args + 1]?[*:0]const u8 = @splat(null);
+var exec_envp: [environ.max_entries + 1]?[*:0]const u8 = @splat(null);
 
 pub fn run(parsed: *const argv_mod.Parsed) u8 {
     const cmd = parsed.cmd() orelse return 0;

@@ -88,7 +88,7 @@ pub fn run(
                 ulib.process.exit(registry.dispatch(cmd, &parsed));
             }
 
-            var exec_argv: [argv.max_args + 1]?[*:0]const u8 = .{null} ** (argv.max_args + 1);
+            var exec_argv: [argv.max_args + 1]?[*:0]const u8 = @splat(null);
             var exec_arg_bufs: [argv.max_args][expand.max_arg_len]u8 = undefined;
             exec_argv[0] = @ptrCast(&exec_path);
             var argc: usize = 1;
@@ -104,7 +104,7 @@ pub fn run(
             }
             exec_argv[argc] = null;
 
-            var exec_envp: [environ.max_entries + 1]?[*:0]const u8 = .{null} ** (environ.max_entries + 1);
+            var exec_envp: [environ.max_entries + 1]?[*:0]const u8 = @splat(null);
             environ.fillExecEnvp(&exec_envp);
 
             _ = ulib.process.exec(@ptrCast(&exec_path), @ptrCast(&exec_argv), @ptrCast(&exec_envp));

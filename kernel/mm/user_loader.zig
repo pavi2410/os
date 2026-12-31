@@ -54,16 +54,16 @@ pub fn load(cr3: u64, image: []const u8, argv: []const []const u8, envp: []const
         .stack_top = 0,
     };
 
-    const phdrs: [*]const elf.Elf64_Phdr = @ptrCast(@alignCast(image.ptr + hdr.e_phoff));
+    const phdrs: [*]const elf.Elf64.Phdr = @ptrCast(@alignCast(image.ptr + hdr.e_phoff));
     var i: u16 = 0;
     while (i < hdr.e_phnum) : (i += 1) {
         const ph = phdrs[i];
-        if (ph.p_type != elf.PT_LOAD) continue;
+        if (ph.type != .LOAD) continue;
         try loadSegment(cr3, image, ph);
         try pushRegionSeed(&result, .{
-            .base = ph.p_vaddr & ~(paging.page_size - 1),
-            .len = pageAlignLen(ph.p_vaddr, ph.p_memsz),
-            .prot = vma.protFromElfFlags(ph.p_flags & elf.PF_W != 0, ph.p_flags & elf.PF_X != 0),
+            .base = ph.vaddr & ~(paging.page_size - 1),
+            .len = pageAlignLen(ph.vaddr, ph.memsz),
+            .prot = vma.protFromElfFlags(ph.flags.W, ph.flags.X),
             .kind = .elf,
         });
     }
@@ -117,16 +117,16 @@ fn validateHeader(hdr: *const elf.Elf64_Ehdr, image_len: usize) LoadError!void {
     if (hdr.e_ident[elf.EI.DATA] != @intFromEnum(elf.DATA.@"2LSB")) return LoadError.UnsupportedElf;
     if (hdr.e_machine != .X86_64) return LoadError.UnsupportedElf;
     if (hdr.e_type != .EXEC) return LoadError.UnsupportedElf;
-    if (hdr.e_phentsize != @sizeOf(elf.Elf64_Phdr)) return LoadError.InvalidElf;
+    if (hdr.e_phentsize != @sizeOf(elf.Elf64.Phdr)) return LoadError.InvalidElf;
     if (hdr.e_phoff >= image_len) return LoadError.InvalidElf;
     _ = hdr.e_shoff;
     _ = hdr.e_shnum;
 }
 
-fn segmentFlags(p_flags: u32) paging.Pte {
+fn segmentFlags(flags: elf.PF) paging.Pte {
     var pte = paging.Pte{ .present = 1, .user = 1 };
-    if (p_flags & elf.PF_W != 0) pte.writable = 1;
-    if (p_flags & elf.PF_X == 0) pte.no_exec = 1;
+    if (flags.W) pte.writable = 1;
+    if (!flags.X) pte.no_exec = 1;
     return pte;
 }
 
@@ -134,24 +134,24 @@ fn mergeSegmentPageFlags(existing: paging.Pte, incoming: paging.Pte) paging.Pte 
     return paging.Pte.mergePermissions(existing, incoming);
 }
 
-fn loadSegment(cr3: u64, image: []const u8, ph: elf.Elf64_Phdr) LoadError!void {
-    if (ph.p_filesz > image.len or ph.p_offset > image.len - ph.p_filesz) {
+fn loadSegment(cr3: u64, image: []const u8, ph: elf.Elf64.Phdr) LoadError!void {
+    if (ph.filesz > image.len or ph.offset > image.len - ph.filesz) {
         return LoadError.InvalidElf;
     }
-    if (ph.p_memsz < ph.p_filesz) return LoadError.InvalidElf;
-    if (ph.p_vaddr >= user_top or ph.p_memsz > user_top - ph.p_vaddr) {
+    if (ph.memsz < ph.filesz) return LoadError.InvalidElf;
+    if (ph.vaddr >= user_top or ph.memsz > user_top - ph.vaddr) {
         return LoadError.InvalidElf;
     }
 
-    const flags = segmentFlags(ph.p_flags);
-    const first_page = ph.p_vaddr & ~(paging.page_size - 1);
-    const last_page = (ph.p_vaddr + ph.p_memsz + paging.page_size - 1) & ~(paging.page_size - 1);
+    const flags = segmentFlags(ph.flags);
+    const first_page = ph.vaddr & ~(paging.page_size - 1);
+    const last_page = (ph.vaddr + ph.memsz + paging.page_size - 1) & ~(paging.page_size - 1);
 
     var page = first_page;
     while (page < last_page) : (page += paging.page_size) {
         const page_end = page + paging.page_size;
-        const seg_start = @max(page, ph.p_vaddr);
-        const seg_end = @min(page_end, ph.p_vaddr + ph.p_memsz);
+        const seg_start = @max(page, ph.vaddr);
+        const seg_end = @min(page_end, ph.vaddr + ph.memsz);
 
         const page_buf: []u8 = if (paging.getPhysIn(cr3, page)) |mapped_phys| blk: {
             if (page_ref.count(mapped_phys) == 0) page_ref.retain(mapped_phys) catch return LoadError.OutOfMemory;
@@ -166,12 +166,12 @@ fn loadSegment(cr3: u64, image: []const u8, ph: elf.Elf64_Phdr) LoadError!void {
         };
 
         if (seg_start < seg_end) {
-            const seg_off = seg_start - ph.p_vaddr;
+            const seg_off = seg_start - ph.vaddr;
             const page_off = seg_start - page;
-            if (seg_off < ph.p_filesz) {
-                const file_end = @min(seg_end - ph.p_vaddr, ph.p_filesz);
+            if (seg_off < ph.filesz) {
+                const file_end = @min(seg_end - ph.vaddr, ph.filesz);
                 const copy_len = file_end - seg_off;
-                @memcpy(page_buf[page_off..][0..copy_len], image[ph.p_offset + seg_off ..][0..copy_len]);
+                @memcpy(page_buf[page_off..][0..copy_len], image[ph.offset + seg_off ..][0..copy_len]);
             }
         }
 

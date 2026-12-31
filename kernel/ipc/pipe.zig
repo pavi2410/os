@@ -31,7 +31,7 @@ pub const max_pipes = 16;
 /// Owns pipe storage. Kernel composition will inject this table; the module
 /// wrappers below remain only while callers migrate.
 pub const PipeTable = struct {
-    pipes: [max_pipes]?Pipe = [_]?Pipe{null} ** max_pipes,
+    pipes: [max_pipes]?Pipe = @splat(null),
 
     pub fn init(self: *PipeTable) void {
         self.* = .{};

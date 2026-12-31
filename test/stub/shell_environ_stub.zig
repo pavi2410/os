@@ -4,7 +4,7 @@ pub const max_entries = 16;
 pub const entry_max = 128;
 
 var entries: [max_entries][entry_max]u8 = undefined;
-var entry_lens: [max_entries]usize = .{0} ** max_entries;
+var entry_lens: [max_entries]usize = @splat(0);
 var count: usize = 0;
 
 pub fn init() void {

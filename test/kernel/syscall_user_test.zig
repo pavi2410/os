@@ -34,8 +34,9 @@ test "injected host validator rejects writable high addresses" {
     user.setValidator(rejectHighWritable);
     defer user.setValidator(allowAll);
 
-    var low: [4]u8 = undefined;
-    try std.testing.expect(user.bytes(@intFromPtr(&low), low.len) != null);
+    // Use explicit addresses: host stack addresses on x86-64 are above
+    // 0x7000_0000_0000 and would be rejected by the injected predicate.
+    try std.testing.expect(user.bytes(0x1000, 4) != null);
 
     const high_ptr: u64 = 0x7000_0000_0000;
     try std.testing.expect(user.bytes(high_ptr, 4) == null);

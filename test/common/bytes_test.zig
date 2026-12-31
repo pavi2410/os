@@ -2,7 +2,7 @@ const std = @import("std");
 const bytes = @import("common/bytes");
 
 test "big endian integer helpers" {
-    var buf: [8]u8 = .{0} ** 8;
+    var buf: [8]u8 = @splat(0);
     bytes.writeU16Be(&buf, 1, 0x1234);
     bytes.writeU32Be(&buf, 3, 0x89AB_CDEF);
 
@@ -13,7 +13,7 @@ test "big endian integer helpers" {
 }
 
 test "little endian integer helpers" {
-    var buf: [8]u8 = .{0} ** 8;
+    var buf: [8]u8 = @splat(0);
     bytes.writeU16Le(&buf, 1, 0x1234);
     bytes.writeU32Le(&buf, 3, 0x89AB_CDEF);
 

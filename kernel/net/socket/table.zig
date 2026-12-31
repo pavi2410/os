@@ -64,7 +64,7 @@ pub const Socket = struct {
 /// Fixed-capacity socket ownership domain. New kernel composition code should
 /// own one of these rather than relying on the compatibility default below.
 pub const SocketTable = struct {
-    sockets: [max_sockets]Socket = [_]Socket{.{}} ** max_sockets,
+    sockets: [max_sockets]Socket = @splat(.{}),
     next_ephemeral: u16 = ephemeral_port_min,
     next_icmp_id: u16 = 0x4000,
     next_isn: u32 = 0x12340000,

@@ -18,7 +18,7 @@ pub fn String(comptime cap: usize) type {
         };
 
         pub fn empty() Self {
-            return .{ .len = 0, .buf = [_]u8{0} ** cap };
+            return .{ .len = 0, .buf = @splat(0) };
         }
 
         /// Initialize from a compile-time string literal.

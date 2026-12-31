@@ -14,7 +14,7 @@ pub const HandlerFn = *const fn (vector: u8) void;
 
 const irq_vector_end: usize = 50;
 
-var irq_handlers: [256]?HandlerFn = [_]?HandlerFn{null} ** 256;
+var irq_handlers: [256]?HandlerFn = @splat(null);
 var timer_ticks = std.atomic.Value(u64).init(0);
 
 pub fn registerIrq(vector: u8, handler: HandlerFn) void {

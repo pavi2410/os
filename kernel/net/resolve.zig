@@ -18,7 +18,7 @@ pub const Neighbor = struct {
     mac: mac.Mac,
 };
 
-var cache: [cache_size]CacheEntry = [_]CacheEntry{.{}} ** cache_size;
+var cache: [cache_size]CacheEntry = @splat(.{});
 var next_slot: usize = 0;
 
 /// L2 next-hop MAC for reaching @p ip (ARP the host on-link, else the gateway).

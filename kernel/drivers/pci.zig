@@ -258,7 +258,7 @@ fn enumerateBus(segment: u16, bus: u8) PciError!void {
 
             if (device_count >= max_devices) return PciError.TooManyDevices;
 
-            var bars: [6]u32 = .{0} ** 6;
+            var bars: [6]u32 = @splat(0);
             const hdr_type = readConfig8(addr, 0x0E) & 0x7F;
             if (hdr_type == 0) {
                 var bar: usize = 0;

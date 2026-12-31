@@ -16,7 +16,7 @@ pub fn runAll() u8 {
 }
 
 fn testBytesBe() void {
-    var buf: [8]u8 = .{0} ** 8;
+    var buf: [8]u8 = @splat(0);
     bytes.writeU16Be(&buf, 1, 0x1234);
     bytes.writeU32Be(&buf, 3, 0x89AB_CDEF);
     const ok = bytes.readU16Be(&buf, 1) == 0x1234 and
@@ -27,7 +27,7 @@ fn testBytesBe() void {
 }
 
 fn testBytesLe() void {
-    var buf: [8]u8 = .{0} ** 8;
+    var buf: [8]u8 = @splat(0);
     bytes.writeU16Le(&buf, 1, 0x1234);
     bytes.writeU32Le(&buf, 3, 0x89AB_CDEF);
     const ok = bytes.readU16Le(&buf, 1) == 0x1234 and

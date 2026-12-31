@@ -31,7 +31,7 @@ pub const CpuLocal = extern struct {
     cpu_id: u32 = 0,
     lapic_id: u32 = 0,
     online: u8 = 0,
-    _pad0: [7]u8 = .{0} ** 7,
+    _pad0: [7]u8 = @splat(0),
     /// `*thread.Thread` stored as opaque to avoid import cycles.
     current: ?*anyopaque = null,
     idle: ?*anyopaque = null,
@@ -46,11 +46,11 @@ comptime {
     if (syscall_user_rsp_offset != 8) @compileError("CpuLocal.syscall_user_rsp must be at offset 8");
 }
 
-var cpu_locals: [max_cpus]CpuLocal = [_]CpuLocal{.{}} ** max_cpus;
-var cpu_tss: [max_cpus]gdt.Tss = [_]gdt.Tss{.{}} ** max_cpus;
+var cpu_locals: [max_cpus]CpuLocal = @splat(.{});
+var cpu_tss: [max_cpus]gdt.Tss = @splat(.{});
 var cpu_gdt: [max_cpus][7]gdt.GdtEntry = undefined;
 var cpu_ist: [max_cpus][16 * 1024]u8 align(16) = undefined;
-var cpus: [max_cpus]CpuDesc = [_]CpuDesc{.{}} ** max_cpus;
+var cpus: [max_cpus]CpuDesc = @splat(.{});
 var available_count: usize = 1;
 var online_count: std.atomic.Value(usize) = std.atomic.Value(usize).init(0);
 var bsp_lapic_id: u32 = 0;

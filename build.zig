@@ -14,7 +14,7 @@ const freestanding_x64_query: std.Target.Query = .{
 
 pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{
-        .preferred_optimize_mode = .ReleaseSmall,
+        .preferred_optimize_mode = .small,
     });
 
     const kernel_target = b.resolveTargetQuery(freestanding_x64_query);
@@ -24,7 +24,7 @@ pub fn build(b: *std.Build) void {
     // The boot-time ELF loader intentionally keeps a small image ceiling, so
     // release images use ReleaseSmall by default. CI and diagnostics can opt
     // into the larger checked userspace binaries explicitly.
-    const user_optimize = b.option(std.builtin.OptimizeMode, "user-optimize", "Optimization mode for userspace ELF programs") orelse .ReleaseSmall;
+    const user_optimize = b.option(std.lang.Optimize, "user-optimize", "Optimization mode for userspace ELF programs") orelse .small;
 
     const abi_user = helpers.AbiBundle.create(b, user_target, user_optimize);
     const common_bytes_user = helpers.exeModule(b, "common/bytes.zig", user_target, user_optimize);
@@ -332,7 +332,7 @@ pub fn build(b: *std.Build) void {
     const dns_codec_mod = helpers.hostModule(b, "userspace/net/dns_codec.zig");
     dns_codec_mod.addImport("common/bytes", host_common.bytes);
 
-    const abi_host = helpers.AbiBundle.create(b, b.graph.host, .Debug);
+    const abi_host = helpers.AbiBundle.create(b, b.graph.host, .debug);
     abi_host.attachFsView(host_common.view);
     vma_host_mod.addImport("abi_mman", abi_host.mman);
     memory_map_host_mod.addImport("abi_hw", abi_host.hw);

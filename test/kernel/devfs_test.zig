@@ -26,13 +26,13 @@ test "stat reports character devices" {
 }
 
 test "null device discards writes and returns eof on read" {
-    var buf: [8]u8 = .{1} ** 8;
+    var buf: [8]u8 = @splat(1);
     try std.testing.expectEqual(@as(usize, 0), devfs.readDevice(.null_dev, &buf));
     try std.testing.expectEqual(@as(usize, 9), devfs.writeDevice(.null_dev, "discarded"));
 }
 
 test "zero device returns zero-filled reads" {
-    var buf: [4]u8 = .{0xFF} ** 4;
+    var buf: [4]u8 = @splat(0xFF);
     try std.testing.expectEqual(@as(usize, 4), devfs.readDevice(.zero_dev, &buf));
     try std.testing.expectEqual(@as(u8, 0), buf[0]);
     try std.testing.expectEqual(@as(u8, 0), buf[3]);
